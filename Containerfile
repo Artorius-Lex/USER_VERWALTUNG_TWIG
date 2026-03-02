@@ -1,0 +1,22 @@
+FROM php:8.1-apache
+
+# Abhängigkeiten für Composer
+env DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y \
+    curl \
+    unzip \
+ && rm -rf /var/lib/apt/lists/*
+
+# Composer installieren
+env COMPOSER_HOME=/composer
+RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+
+# Arbeitsverzeichnis setzen
+WORKDIR /var/www/html
+
+# Projekt kopieren und lokale Abhängigkeiten installieren
+COPY . /var/www/html
+RUN composer install --no-dev --optimize-autoloader || true
+
+RUN chown -R www-data:www-data /var/www/html
+EXPOSE 80

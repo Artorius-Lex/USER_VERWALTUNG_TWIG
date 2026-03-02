@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block content %}
+    <h1>Benutzerverwaltung (Admin)</h1>
+
+    {% if users is empty %}
+        <p>Keine Benutzer vorhanden.</p>
+    {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Benutzername</th>
+                    <th>E-Mail</th>
+                    <th>Aktiv</th>
+                    <th>Aktion</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            {% if user.isActive %}
+                                <strong style="color: green;">Ja</strong>
+                            {% else %}
+                                <strong style="color: red;">Nein</strong>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not user.isActive %}
+                                <a href="/admin_activate.php?id={{ user.id }}&action=activate">Aktivieren</a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

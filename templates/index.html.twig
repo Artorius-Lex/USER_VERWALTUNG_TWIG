@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block content %}
+    <h1>Startseite</h1>
+
+    {% if isLoggedIn %}
+        <p>Willkommen, <strong>{{ username }}</strong>!</p>
+        <p>Sie sind erfolgreich angemeldet.</p>
+    {% else %}
+        <p>Willkommen zur Benutzerverwaltung.</p>
+        <p>
+            <a href="/login.php">Anmelden</a> oder
+            <a href="/register.php">Registrieren</a>
+        </p>
+    {% endif %}
+{% endblock %}

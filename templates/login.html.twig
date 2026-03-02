@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block content %}
+    <h1>Anmelden</h1>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login.php">
+        <div class="form-group">
+            <label for="username">Benutzername</label>
+            <input id="username" name="username" type="text" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Passwort</label>
+            <input id="password" name="password" type="password" required>
+        </div>
+        <button type="submit">Anmelden</button>
+    </form>
+
+    <p style="margin-top: 20px;">
+        Noch kein Konto? <a href="/register.php">Hier registrieren</a>
+    </p>
+{% endblock %}
