@@ -20,3 +20,10 @@ RUN composer install --no-dev --optimize-autoloader || true
 
 RUN chown -R www-data:www-data /var/www/html
 EXPOSE 80
+
+# copy custom entrypoint that fixes permissions for bind-mounted volumes
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+CMD ["apache2-foreground"]

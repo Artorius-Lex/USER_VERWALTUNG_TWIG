@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Containerfile
+    image: userverwaltung_web:latest
+    ports:
+      - "8081:80"
+    volumes:
+      - ./:/var/www/html:Z
+      - ./data:/var/www/html/data:Z
+    restart: unless-stopped
+
+  composer:
+    image: composer:2
+    working_dir: /app
+    volumes:
+      - ./:/app:Z
+    entrypoint: ["composer"]
+    command: ["install", "--no-interaction", "--prefer-dist"]
+    # run with: podman-compose run --rm composer

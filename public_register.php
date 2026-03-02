@@ -22,6 +22,14 @@ if (file_exists($vendor1)) {
     exit;
 }
 
+// Falls Composer-Autoloader keine Projektklassen liefert, lokale Dateien einbinden
+if (!class_exists('App\\Security\\PasswordHasher') && file_exists(__DIR__ . '/src_Security_PasswordHasher.php')) {
+    require_once __DIR__ . '/src_Security_PasswordHasher.php';
+}
+if (!class_exists('App\\Entity\\User') && file_exists(__DIR__ . '/src_Entity_User.php')) {
+    require_once __DIR__ . '/src_Entity_User.php';
+}
+
 use App\Entity\User;
 use App\Security\PasswordHasher;
 
