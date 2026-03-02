@@ -22,6 +22,12 @@ $twig = new \Twig\Environment($loader, [
     'cache' => __DIR__ . '/cache',
 ]);
 
+// Lokale Klassen einbinden
+if (!class_exists('App\\Database\\Database') && file_exists(__DIR__ . '/src_Database_Database.php')) {
+    require_once __DIR__ . '/src_Database_Database.php';
+}
+use App\Database\Database;
+
 // Menü-Elemente definieren
 $menuelements = [
     (object) ['link' => '/index.php', 'caption' => 'Start'],
@@ -31,28 +37,22 @@ $menuelements = [
     (object) ['link' => '/logout.php', 'caption' => 'Abmelden'],
 ];
 
-// Benutzer-Daten laden
-$usersFile = __DIR__ . '/data/users.json';
-$users = [];
-if (file_exists($usersFile)) {
-    $json = file_get_contents($usersFile);
-    $users = json_decode($json, true) ?: [];
-}
+// Benutzer-Daten aus DB laden
+$pdo = Database::getConnection();
 
 // Benutzer aktivieren
 $id = isset($_GET['id']) ? intval($_GET['id']) : null;
 $action = $_GET['action'] ?? null;
 
 if ($id && $action === 'activate') {
-    foreach ($users as &$u) {
-        if (isset($u['id']) && intval($u['id']) === $id) {
-            $u['isActive'] = true;
-            file_put_contents($usersFile, json_encode($users, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
-            header('Location: admin_activate.php');
-            exit;
-        }
-    }
+    $stmt = $pdo->prepare('UPDATE users SET is_active = 1 WHERE id = :id');
+    $stmt->execute(['id' => $id]);
+    header('Location: admin_activate.php');
+    exit;
 }
+
+$stmt = $pdo->query('SELECT id, username, email, is_active AS isActive, is_admin AS isAdmin, created_at AS createdAt FROM users ORDER BY id');
+$users = $stmt->fetchAll();
 
 // Render mit Twig
 echo $twig->render('admin_activate.html.twig', [

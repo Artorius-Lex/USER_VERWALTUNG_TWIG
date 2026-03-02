@@ -29,9 +29,13 @@ if (!class_exists('App\\Security\\PasswordHasher') && file_exists(__DIR__ . '/sr
 if (!class_exists('App\\Entity\\User') && file_exists(__DIR__ . '/src_Entity_User.php')) {
     require_once __DIR__ . '/src_Entity_User.php';
 }
+if (!class_exists('App\\Database\\Database') && file_exists(__DIR__ . '/src_Database_Database.php')) {
+    require_once __DIR__ . '/src_Database_Database.php';
+}
 
 use App\Entity\User;
 use App\Security\PasswordHasher;
+use App\Database\Database;
 
 // Twig-Loader und Environment initialisieren
 $loader = new \Twig\Loader\FilesystemLoader(__DIR__ . '/templates');
@@ -105,43 +109,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $user->setIsAdmin(false);   // Standardmäßig kein Admin
             $user->setCreatedAt(new \DateTimeImmutable());
             
-            // 4. In Datei speichern (einfache JSON-basierte Speicherung)
-            $dataDir = __DIR__ . '/data';
-            if (!is_dir($dataDir)) {
-                mkdir($dataDir, 0755, true);
+            // 4. In Datenbank speichern (MariaDB via PDO)
+            $pdo = Database::getConnection();
+
+            // Prüfen ob Benutzername bereits existiert
+            $stmt = $pdo->prepare('SELECT id FROM users WHERE username = :username');
+            $stmt->execute(['username' => $username]);
+            if ($stmt->fetch()) {
+                $error = "Der Benutzername ist bereits vergeben.";
+            } else {
+                $stmt = $pdo->prepare(
+                    'INSERT INTO users (username, email, password, salt, is_active, is_admin, created_at)
+                     VALUES (:username, :email, :password, :salt, :is_active, :is_admin, :created_at)'
+                );
+                $stmt->execute([
+                    'username'   => $username,
+                    'email'      => $email,
+                    'password'   => $hashedPassword,
+                    'salt'       => $salt,
+                    'is_active'  => 0,
+                    'is_admin'   => 0,
+                    'created_at' => (new \DateTimeImmutable())->format('Y-m-d H:i:s'),
+                ]);
+
+                // Erfolgreiche Registrierung
+                $success = "Registrierung erfolgreich! Ihr Konto muss noch von einem Administrator aktiviert werden.";
             }
-            $usersFile = $dataDir . '/users.json';
-
-            $users = [];
-            if (file_exists($usersFile)) {
-                $json = file_get_contents($usersFile);
-                $users = json_decode($json, true) ?: [];
-            }
-
-            // einfache Auto-Increment ID
-            $nextId = 1;
-            foreach ($users as $u) {
-                if (!empty($u['id']) && $u['id'] >= $nextId) {
-                    $nextId = $u['id'] + 1;
-                }
-            }
-
-            $userData = [
-                'id' => $nextId,
-                'username' => $username,
-                'email' => $email,
-                'password' => $hashedPassword,
-                'salt' => $salt,
-                'isActive' => false,
-                'isAdmin' => false,
-                'createdAt' => (new \DateTimeImmutable())->format(DATE_ATOM),
-            ];
-
-            $users[] = $userData;
-            file_put_contents($usersFile, json_encode($users, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
-
-            // Erfolgreiche Registrierung
-            $success = "Registrierung erfolgreich! Ihr Konto muss noch von einem Administrator aktiviert werden.";
 
         } catch (\Exception $e) {
             $error = "Fehler bei der Registrierung: " . $e->getMessage();

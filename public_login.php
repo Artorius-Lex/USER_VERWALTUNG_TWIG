@@ -28,6 +28,16 @@ if (file_exists($vendor1)) {
 
 use App\Security\PasswordHasher;
 
+// Lokale Klassen einbinden falls Autoloader sie nicht kennt
+if (!class_exists('App\\Security\\PasswordHasher') && file_exists(__DIR__ . '/src_Security_PasswordHasher.php')) {
+    require_once __DIR__ . '/src_Security_PasswordHasher.php';
+}
+if (!class_exists('App\\Database\\Database') && file_exists(__DIR__ . '/src_Database_Database.php')) {
+    require_once __DIR__ . '/src_Database_Database.php';
+}
+
+use App\Database\Database;
+
 // Twig-Loader und Environment initialisieren
 $loader = new \Twig\Loader\FilesystemLoader(__DIR__ . '/templates');
 $twig = new \Twig\Environment($loader, [
@@ -58,19 +68,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = "Benutzername und Passwort sind erforderlich.";
     } else {
         try {
-            // Benutzer aus Datei laden (data/users.json)
-            $usersFile = __DIR__ . '/data/users.json';
-            $user = null;
-            if (file_exists($usersFile)) {
-                $json = file_get_contents($usersFile);
-                $users = json_decode($json, true) ?: [];
-                foreach ($users as $u) {
-                    if (isset($u['username']) && $u['username'] === $username) {
-                        $userArr = $u;
-                        break;
-                    }
-                }
-            }
+            // Benutzer aus Datenbank laden (MariaDB via PDO)
+            $pdo = Database::getConnection();
+            $stmt = $pdo->prepare('SELECT * FROM users WHERE username = :username LIMIT 1');
+            $stmt->execute(['username' => $username]);
+            $userArr = $stmt->fetch();
 
             if (empty($userArr)) {
                 $error = "Benutzername oder Passwort ungültig.";
@@ -79,12 +81,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $user = new class($userArr) {
                     private $d;
                     public function __construct($d) { $this->d = $d; }
-                    public function isActive() { return !empty($this->d['isActive']); }
+                    public function isActive() { return !empty($this->d['is_active']); }
                     public function getPassword() { return $this->d['password'] ?? null; }
                     public function getSalt() { return $this->d['salt'] ?? null; }
                     public function getId() { return $this->d['id'] ?? null; }
                     public function getUsername() { return $this->d['username'] ?? null; }
-                    public function isAdmin() { return !empty($this->d['isAdmin']); }
+                    public function isAdmin() { return !empty($this->d['is_admin']); }
                 };
 
                 if (!$user->isActive()) {

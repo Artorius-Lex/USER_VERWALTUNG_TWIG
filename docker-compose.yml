@@ -1,6 +1,20 @@
 version: '3.8'
 
 services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: userverwaltung
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:Z
+    ports:
+      - "3307:3306"
+    restart: unless-stopped
+
   web:
     build:
       context: .
@@ -10,7 +24,14 @@ services:
       - "8081:80"
     volumes:
       - ./:/var/www/html:Z
-      - ./data:/var/www/html/data:Z
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: userverwaltung
+      DB_USER: appuser
+      DB_PASS: apppass
+    depends_on:
+      - db
     restart: unless-stopped
 
   composer:
@@ -21,3 +42,6 @@ services:
     entrypoint: ["composer"]
     command: ["install", "--no-interaction", "--prefer-dist"]
     # run with: podman-compose run --rm composer
+
+volumes:
+  db_data:

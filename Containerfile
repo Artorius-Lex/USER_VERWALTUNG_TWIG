@@ -7,6 +7,9 @@ RUN apt-get update && apt-get install -y \
     unzip \
  && rm -rf /var/lib/apt/lists/*
 
+# PHP PDO MySQL Extension installieren
+RUN docker-php-ext-install pdo pdo_mysql
+
 # Composer installieren
 env COMPOSER_HOME=/composer
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
