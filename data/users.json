@@ -48,5 +48,15 @@
         "isActive": true,
         "isAdmin": false,
         "createdAt": "2026-03-02T08:29:49+00:00"
+    },
+    {
+        "id": 6,
+        "username": "Kachba",
+        "email": "Kachba@hurensohn.krems",
+        "password": "af987946a504009749192f12f1d5886cdcfdd039c02fcc293407f4d17975515f",
+        "salt": "9fa92c663164133c8d0037f3d229c0e84aa9f668ac3015bdbf98cc987eba2a38",
+        "isActive": false,
+        "isAdmin": false,
+        "createdAt": "2026-03-02T12:10:19+00:00"
     }
 ]

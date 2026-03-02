@@ -31,6 +31,12 @@ $twig = new \Twig\Environment($loader, [
     'cache' => __DIR__ . '/cache',
 ]);
 
+// Lokale Klassen einbinden
+if (!class_exists('App\\Database\\Database') && file_exists(__DIR__ . '/src_Database_Database.php')) {
+    require_once __DIR__ . '/src_Database_Database.php';
+}
+use App\Database\Database;
+
 // Menü-Elemente definieren
 $menuelements = [
     (object) ['link' => '/index.php', 'caption' => 'Start'],
@@ -51,13 +57,10 @@ if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] === false) {
     die("Zugriff verweigert: Sie sind kein Administrator.");
 }
 
-// ===== ALLE BENUTZER LADEN =====
-$users = [];
-$usersFile = __DIR__ . '/data/users.json';
-if (file_exists($usersFile)) {
-    $json = file_get_contents($usersFile);
-    $users = json_decode($json, true) ?: [];
-}
+// ===== ALLE BENUTZER AUS DB LADEN =====
+$pdo = Database::getConnection();
+$stmt = $pdo->query('SELECT id, username, email, is_active AS isActive, is_admin AS isAdmin, created_at AS createdAt FROM users ORDER BY id');
+$users = $stmt->fetchAll();
 
 // Render mit Twig
 echo $twig->render('admin_activate.html.twig', [
