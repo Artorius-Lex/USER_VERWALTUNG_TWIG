@@ -1,3 +1,112 @@
+Benutzerverwaltungs-Projekt (mit Podman)
+
+Dieses Projekt läuft in einem Container mit Podman.
+Die Anwendung basiert auf PHP (Apache) und verwendet Composer-Abhängigkeiten (z. B. Twig).
+
+📦 Voraussetzungen
+
+Installiertes Podman
+
+podman --version
+
+Linux (empfohlen) oder WSL
+
+Projektverzeichnis mit:
+
+Containerfile
+
+composer.json
+
+Quellcode
+
+Podman ist kompatibel mit Docker. Falls du Docker nutzt, ersetze podman einfach durch docker.
+
+🚀 Schnellstart
+1️⃣ Image bauen
+
+Im Projektverzeichnis:
+
+podman build -t userverwaltung .
+
+Optional ohne Cache:
+
+podman build --no-cache -t userverwaltung .
+2️⃣ Container starten
+podman run -d --name userverwaltung -p 8080:80 userverwaltung
+
+Anwendung öffnen:
+
+http://localhost:8080
+🛠 Container verwalten
+Laufende Container anzeigen
+podman ps
+
+Alle Container anzeigen:
+
+podman ps -a
+Container stoppen
+podman stop userverwaltung
+Container neu starten
+podman restart userverwaltung
+Container löschen
+podman rm userverwaltung
+🔁 Änderungen am Code
+
+Wenn sich der Code oder Composer-Abhängigkeiten ändern:
+
+podman stop userverwaltung
+podman rm userverwaltung
+podman build -t userverwaltung .
+podman run -d --name userverwaltung -p 8080:80 userverwaltung
+📜 Logs & Fehleranalyse
+
+Logs anzeigen:
+
+podman logs userverwaltung
+
+Live-Logs verfolgen:
+
+podman logs -f userverwaltung
+
+Typische Probleme:
+
+Problem	Ursache	Lösung
+Port belegt	8080 wird bereits genutzt	Anderen Port wählen (-p 8000:80)
+HTTP 500	PHP-Fehler	Logs prüfen
+Image nicht gefunden	Image nicht gebaut	podman build ausführen
+📂 Composer (optional lokal)
+
+Falls Composer lokal ausgeführt werden soll:
+
+php composer.phar install
+
+Dadurch wird der vendor/-Ordner erstellt, der beim Build ins Image übernommen wird.
+
+📘 Wichtige Podman-Befehle
+Aufgabe	Befehl
+Image bauen	podman build -t userverwaltung .
+Container starten	podman run -d --name userverwaltung -p 8080:80 userverwaltung
+Container stoppen	podman stop userverwaltung
+Container löschen	podman rm userverwaltung
+Logs anzeigen	podman logs userverwaltung
+🔐 Hinweis zu Podman
+
+Dieses Projekt nutzt Podman – eine daemonlose Alternative zu Docker.
+Podman läuft standardmäßig rootless und benötigt keinen Hintergrunddienst.
+
+✅ Projektstatus
+
+Containerisiert
+
+Composer integriert
+
+Bereit für Deployment oder lokale Entwicklung
+
+
+
+-----
+
+
 # Podman Anleitung für das Benutzerverwaltungs‑Projekt
 
 Dieses Projekt kann mit **Podman** ausgeführt werden. Podman ist ein daemonloser Container-Manager, der die meisten Docker‑Befehle unterstützt. Diese Anleitung erklärt, wie du das Image baust, den Container startest, stoppst und aktualisierst.
